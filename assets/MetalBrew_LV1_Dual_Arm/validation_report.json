@@ -1,0 +1,65 @@
+{
+  "model": "MetalBrew_LV1_Dual_Arm",
+  "status": "stale",
+  "stale_reason": "历史报告保留供参考，恢复原始动力学参数后尚未重新运行完整验证。",
+  "source_mass_kg": 13.386211015467364,
+  "generated_mass_kg": 12.320570874917284,
+  "checks": {
+    "maximum_urdf_mass_error_kg": 0.0,
+    "maximum_urdf_com_error_m": 2.7755575615628914e-17,
+    "maximum_urdf_inertia_error_kg_m2": 1.734723475976807e-18,
+    "minimum_inertia_eigenvalue_kg_m2": 0.00013426584035814297,
+    "maximum_raw_step_mesh_bbox_error_m": 6.714313743973188e-05,
+    "mesh_count": 15,
+    "mesh_triangles": 474240,
+    "mesh_stl_bytes": 23713260,
+    "maximum_stl_bytes": 1999484,
+    "maximum_sampled_mesh_surface_error_m": 0.0008396737362797478,
+    "wrist_pitch_masses_kg": {
+      "right_wrist_pitch_link": 0.32,
+      "left_wrist_pitch_link": 0.32
+    },
+    "maximum_mjcf_inertia_error_kg_m2": 5.204170427930421e-18,
+    "maximum_urdf_mjcf_fk_position_error_m": 1.3877787807814457e-16,
+    "maximum_urdf_mjcf_fk_rotation_error": 5.551115123125783e-16,
+    "zero_equality_residual_m": 0.0,
+    "equality_jacobian_rank": 0,
+    "equality_singular_values": [],
+    "independent_urdf_loader": "Pinocchio 4.1.0",
+    "maximum_pinocchio_com_error_m": 5.551115123125783e-17,
+    "maximum_pinocchio_mass_error_kg": 1.7763568394002505e-15,
+    "maximum_pinocchio_gravity_error_nm": 2.1094237467877974e-15,
+    "maximum_pinocchio_mass_matrix_error": 2.7755575615628914e-16,
+    "maximum_s7_inertia_transform_error_kg_m2": 0.0,
+    "base_mesh_sha256": "a0eb45f71fc8f649df167c49d2e6cf24c7795d5820e0b4358e1f7960269dc321",
+    "base_and_mount_preserved": true,
+    "scene_includes_model": true,
+    "zero_scene_contacts": 0
+  },
+  "dynamics": {
+    "duration_s": 2.25,
+    "peak_equality_residual_m": 0.0,
+    "peak_joint_speed_rad_s": 0.9013888333515565,
+    "peak_contact_count": 0,
+    "contact_pairs": [],
+    "tracking": [
+      {
+        "target_rad": 0.03,
+        "maximum_position_error_rad": 0.1378203915454541
+      },
+      {
+        "target_rad": 0.15,
+        "maximum_position_error_rad": 0.14379551087497763
+      },
+      {
+        "target_rad": 0.0,
+        "maximum_position_error_rad": 0.13446696984258813
+      }
+    ],
+    "warnings": {},
+    "gains_policy": "保留参考电机参数，位置误差包含重力负载及闭链传动影响"
+  },
+  "camera_count": 2,
+  "physical_links": 15,
+  "hardware_validated": false
+}

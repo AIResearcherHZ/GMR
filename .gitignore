@@ -58,6 +58,7 @@ assets/body_models/
 *.zip
 *.tar
 *.tar.gz
+*.tar.xz
 *.rar
 *.7z
 
@@ -68,6 +69,8 @@ body_models/
 *.pth
 *.pt
 *.ckpt
+*.bvh
+*.npz
 
 # Logs
 MUJOCO_LOG.TXT
@@ -106,6 +109,7 @@ TEST_MOTIONS_MY.md
 
 tmp/
 
+.codegraph
 motion_data/
 
 GVHMR/

@@ -29,6 +29,7 @@ dependencies = [
     "protobuf",
     "redis[hiredis]",
     "imageio[ffmpeg]",
+    "joblib",
 ]
 
 [project.urls]

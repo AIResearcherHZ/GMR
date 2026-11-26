@@ -1,0 +1,687 @@
+{
+  "name": "MetalBrew_LV1_Dual_Arm",
+  "coordinate_map": [
+    [
+      0,
+      -1,
+      0
+    ],
+    [
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1
+    ]
+  ],
+  "cad_origin_mm": [
+    19.959779552186557,
+    0,
+    1.7426474342359999
+  ],
+  "motors": {
+    "arm_motor": {
+      "armature": 0.0066048,
+      "stiffness": 26.074705259326,
+      "damping": 1.6599672926743894,
+      "effort_limit": 45.0,
+      "peak_speed": 27.227136331111538,
+      "rated_speed": 20.94395102393195,
+      "scale": 0.43145262384035094,
+      "name": "DM-J6216P-2EC"
+    },
+    "wrist_motor": {
+      "armature": 0.0021100000000000003,
+      "stiffness": 8.32994611451942,
+      "damping": 0.5303008399259571,
+      "effort_limit": 12.5,
+      "peak_speed": 47.12388980384689,
+      "rated_speed": 12.566370614359172,
+      "scale": 0.3751524868273762,
+      "name": "DM-J4310-2EC-V1.2-48V"
+    }
+  },
+  "links": {
+    "base_link": {
+      "parent": null,
+      "origin_cad_mm": [
+        19.959779552186557,
+        0,
+        1.7426474342359999
+      ],
+      "source_prefixes": [
+        "/baselink:1/底座零件集合:1"
+      ]
+    },
+    "right_shoulder_pitch_link": {
+      "parent": "base_link",
+      "joint": "right_shoulder_pitch_joint",
+      "origin_cad_mm": [
+        105.21102191923173,
+        -3.11278706006622e-13,
+        86.99387617821543
+      ],
+      "axis": [
+        0.0,
+        0.707106840791186,
+        0.707106721581904
+      ],
+      "range": [
+        -3.0892,
+        3.0892
+      ],
+      "motor_class": "arm_motor",
+      "source_prefixes": [
+        "/baselink:1/S7右臂(镜像):1/J1(镜像):2/J1零件集合(镜像):1"
+      ],
+      "axis_source": {
+        "motor_path": "/baselink:1/底座零件集合:1/6216P双端固定模块(镜像) (1)(镜像) (1):1/单实体DM-J6216P-2EC模型_20260911(镜像) (1)(镜像) (1):1",
+        "cylinder_radius_mm": 33.5,
+        "axis_cad": [
+          0.707106781186548,
+          -6.054789258868554e-16,
+          0.707106781186547
+        ],
+        "origin_definition": "肩俯仰轴与 J1J2 连接座靠电机一侧配合面的交点；由导出网格的轴向平面确定，保留实际肩轴倾角。右侧按左侧严格镜像，保持轴线及零位装配。"
+      },
+      "original_step_origin_cad_mm": [
+        58.6469466133102,
+        -3.11278706006622e-13,
+        40.4298154285882
+      ],
+      "mirror_source": "left_shoulder_pitch_link"
+    },
+    "right_shoulder_roll_link": {
+      "parent": "right_shoulder_pitch_link",
+      "joint": "right_shoulder_roll_joint",
+      "origin_cad_mm": [
+        144.10192825253026,
+        -43.200000000014384,
+        125.8847759549984
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        -2.2515,
+        2.2515
+      ],
+      "motor_class": "arm_motor",
+      "source_prefixes": [
+        "/baselink:1/S7右臂(镜像):1/J1(镜像):2/J2(镜像):1/J2零件集合(镜像):1"
+      ],
+      "axis_source": {
+        "motor_path": "/baselink:1/S7右臂(镜像):1/J1(镜像):2/J1零件集合(镜像):1/6216P单边固定模块(镜像) (1)(镜像):4/单实体DM-J6216P-2EC模型_20260911(镜像) (1)(镜像):2",
+        "cylinder_radius_mm": 33.5,
+        "axis_cad": [
+          1.3390435084422359e-15,
+          -1.0,
+          -1.0336564365175277e-15
+        ],
+        "origin_definition": "肩侧摆轴与 J1 前固定板外侧输出面的交点。右侧按左侧严格镜像，保持轴线及零位装配。"
+      },
+      "original_step_origin_cad_mm": [
+        144.10191760411988,
+        22.15157894737368,
+        125.88478641939795
+      ],
+      "mirror_source": "left_shoulder_roll_link"
+    },
+    "right_shoulder_yaw_link": {
+      "parent": "right_shoulder_roll_link",
+      "joint": "right_shoulder_yaw_joint",
+      "origin_cad_mm": [
+        148.45561410440277,
+        -3.699999999999188,
+        239.17170769738416
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "range": [
+        -2.618,
+        2.618
+      ],
+      "motor_class": "arm_motor",
+      "source_prefixes": [
+        "/baselink:1/S7右臂(镜像):1/J1(镜像):2/J2(镜像):1/J3(镜像):1/J3零件集合(镜像):1"
+      ],
+      "axis_source": {
+        "motor_path": "/baselink:1/S7右臂(镜像):1/J1(镜像):2/J2(镜像):1/J2零件集合(镜像):1/6216P双端固定模块(镜像) (1)(镜像):5/单实体DM-J6216P-2EC模型_20260911(镜像) (1)(镜像):1",
+        "cylinder_radius_mm": 33.5,
+        "axis_cad": [
+          -6.328271240363392e-15,
+          -1.1641287455900367e-15,
+          1.0000000000000002
+        ],
+        "origin_definition": "肩偏航轴与 J3 笼式上段靠电机一侧配合面的交点；右侧按左侧严格镜像，保持轴线及零位装配。"
+      },
+      "original_step_origin_cad_mm": [
+        148.45559945749125,
+        -3.699999999999188,
+        173.32014158872605
+      ],
+      "mirror_source": "left_shoulder_yaw_link"
+    },
+    "right_elbow_link": {
+      "parent": "right_shoulder_yaw_link",
+      "joint": "right_elbow_joint",
+      "origin_cad_mm": [
+        192.95563476452463,
+        -6.699999999986655,
+        379.17171115935594
+      ],
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range": [
+        -2.618,
+        1.5708
+      ],
+      "motor_class": "arm_motor",
+      "source_prefixes": [
+        "/baselink:1/S7右臂(镜像):1/J1(镜像):2/J2(镜像):1/J3(镜像):1/J4(镜像):2/J4零件集合(镜像):1"
+      ],
+      "axis_source": {
+        "motor_path": "/baselink:1/S7右臂(镜像):1/J1(镜像):2/J2(镜像):1/J3(镜像):1/J3零件集合(镜像):1/6216P单边固定模块(镜像) (1)(镜像):3/单实体DM-J6216P-2EC模型_20260911(镜像) (1)(镜像):2",
+        "cylinder_radius_mm": 33.5,
+        "axis_cad": [
+          1.0000000000000002,
+          2.101887681158244e-15,
+          -5.606626261122124e-15
+        ],
+        "origin_definition": "肘轴与 J3 前固定板外侧输出面的交点；轴线及零位装配保持不变。右侧按左侧严格镜像。"
+      },
+      "original_step_origin_cad_mm": [
+        127.60402109439693,
+        -6.699999999986655,
+        379.1717202330878
+      ],
+      "mirror_source": "left_elbow_link"
+    },
+    "right_wrist_roll_link": {
+      "parent": "right_elbow_link",
+      "joint": "right_wrist_roll_joint",
+      "origin_cad_mm": [
+        153.45563414802814,
+        -127.40004258551993,
+        404.17170898021595
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        -2.67,
+        2.67
+      ],
+      "motor_class": "arm_motor",
+      "source_prefixes": [
+        "/baselink:1/S7右臂(镜像):1/J1(镜像):2/J2(镜像):1/J3(镜像):1/J4(镜像):2/J5(镜像):1/J5零件集合(镜像):1"
+      ],
+      "axis_source": {
+        "motor_path": "/baselink:1/S7右臂(镜像):1/J1(镜像):2/J2(镜像):1/J3(镜像):1/J4(镜像):2/J4零件集合(镜像):1/6216P双端固定模块(镜像) (1)(镜像):3/单实体DM-J6216P-2EC模型_20260911(镜像) (1)(镜像):1",
+        "cylinder_radius_mm": 33.5,
+        "axis_cad": [
+          -7.492008858636894e-15,
+          -1.0,
+          -3.902775905932893e-16
+        ],
+        "origin_definition": "腕滚转轴与 J5J6 连接件靠电机一侧配合面的交点。右侧按左侧严格镜像，保持轴线及零位装配。"
+      },
+      "original_step_origin_cad_mm": [
+        153.45560004178483,
+        -62.04846353813186,
+        404.1717202330729
+      ],
+      "mirror_source": "left_wrist_roll_link",
+      "rigid_assignment": {
+        "parts": [
+          "/baselink:1/S7右臂(镜像):1/J1(镜像):2/J2(镜像):1/J3(镜像):1/J4(镜像):2/J5(镜像):1/J5零件集合(镜像):1/激进连杆尝试(镜像) (1)(镜像):3/激进版传动杆(镜像) (1)(镜像):1",
+          "/baselink:1/S7右臂(镜像):1/J1(镜像):2/J2(镜像):1/J3(镜像):1/J4(镜像):2/J5(镜像):1/J5零件集合(镜像):1/激进连杆尝试(镜像) (1)(镜像):3/轴承螺丝 (1)(镜像) (1)(镜像):1",
+          "/baselink:1/S7右臂(镜像):1/J1(镜像):2/J2(镜像):1/J3(镜像):1/J4(镜像):2/J5(镜像):1/J5零件集合(镜像):1/激进连杆尝试(镜像) (1)(镜像):3/轴承螺丝 (1)(镜像) (1)(镜像):2"
+        ],
+        "reason": "与激进连杆相接的小片及两颗轴承螺丝归属 wrist_roll，随腕滚转刚体运动。"
+      },
+      "geometry_rotation": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          -1,
+          0
+        ],
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    "right_wrist_yaw_link": {
+      "parent": "right_wrist_roll_link",
+      "joint": "right_wrist_yaw_joint",
+      "origin_cad_mm": [
+        153.4556373689426,
+        -238.90004248551833,
+        368.17170787903143
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "range": [
+        -0.7854,
+        0.7854
+      ],
+      "source_prefixes": [
+        "/baselink:1/S7右臂(镜像):1/J1(镜像):2/J2(镜像):1/J3(镜像):1/J4(镜像):2/J5(镜像):1/J6 (镜像):2/J6零件集合(镜像):1"
+      ],
+      "axis_source": {
+        "path": "/baselink:1/S7右臂(镜像):1/J1(镜像):2/J2(镜像):1/J3(镜像):1/J4(镜像):2/J5(镜像):1/J5零件集合(镜像):1/激进连杆尝试(镜像) (1)(镜像):3/激进版传动杆(镜像) (1)(镜像):1",
+        "cylinder_radius_mm": 11,
+        "origin_definition": "腕偏航串联等效轴与下侧 20X27X4 轴承外端面的交点，对应下方传动杆所在侧。右侧按左侧严格镜像，保持轴线及零位装配。"
+      },
+      "original_step_origin_cad_mm": [
+        153.4556000417847,
+        -238.9000424855183,
+        404.17172023300105
+      ],
+      "mirror_source": "left_wrist_yaw_link",
+      "motor_class": "wrist_motor"
+    },
+    "right_wrist_pitch_link": {
+      "parent": "right_wrist_yaw_link",
+      "joint": "right_wrist_pitch_joint",
+      "origin_cad_mm": [
+        130.45563414802783,
+        -238.90004248539742,
+        404.17171091889907
+      ],
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range": [
+        -1.3090,
+        1.3090
+      ],
+      "motor_class": "wrist_motor",
+      "source_prefixes": [
+        "/baselink:1/S7右臂(镜像):1/J1(镜像):2/J2(镜像):1/J3(镜像):1/J4(镜像):2/J5(镜像):1/J6 (镜像):2/J7 (1)(镜像):2/J7零件集合(镜像):1"
+      ],
+      "axis_source": {
+        "motor_path": "/baselink:1/S7右臂(镜像):1/J1(镜像):2/J2(镜像):1/J3(镜像):1/J4(镜像):2/J5(镜像):1/J6 (镜像):2/J6零件集合(镜像):1/单实体4310(镜像) (1)(镜像):3",
+        "cylinder_radius_mm": 25.75,
+        "axis_cad": [
+          1.0000000000000002,
+          6.126192211267113e-16,
+          9.714451452235233e-15
+        ]
+      },
+      "original_step_origin_cad_mm": [
+        130.4556000417844,
+        -238.90004248539742,
+        404.17172023300105
+      ],
+      "mirror_source": "left_wrist_pitch_link"
+    },
+    "left_shoulder_pitch_link": {
+      "parent": "base_link",
+      "joint": "left_shoulder_pitch_joint",
+      "origin_cad_mm": [
+        -65.2914628148586,
+        -3.11278706006622e-13,
+        86.99387617821543
+      ],
+      "axis": [
+        0.0,
+        0.707106840791186,
+        -0.707106721581904
+      ],
+      "range": [
+        -3.0892,
+        3.0892
+      ],
+      "motor_class": "arm_motor",
+      "source_prefixes": [
+        "/baselink:1/S7右臂:1/J1:1/J1零件集合:1"
+      ],
+      "axis_source": {
+        "motor_path": "/baselink:1/底座零件集合:1/6216P双端固定模块(镜像) (1):1/单实体DM-J6216P-2EC模型_20260911(镜像) (1):1",
+        "cylinder_radius_mm": 33.5,
+        "axis_cad": [
+          -0.707106840791186,
+          -6.054789258868608e-16,
+          0.707106721581904
+        ],
+        "origin_definition": "肩俯仰轴与 J1J2 连接座靠电机一侧配合面的交点；由导出网格的轴向平面确定，保留实际肩轴倾角。右侧按左侧严格镜像，保持轴线及零位装配。"
+      }
+    },
+    "left_shoulder_roll_link": {
+      "parent": "left_shoulder_pitch_link",
+      "joint": "left_shoulder_roll_joint",
+      "origin_cad_mm": [
+        -104.18236914815714,
+        -43.200000000014384,
+        125.8847759549984
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        -2.2515,
+        2.2515
+      ],
+      "motor_class": "arm_motor",
+      "source_prefixes": [
+        "/baselink:1/S7右臂:1/J1:1/J2:1/J2零件集合:1"
+      ],
+      "axis_source": {
+        "motor_path": "/baselink:1/S7右臂:1/J1:1/J1零件集合:1/6216P单边固定模块(镜像) (1):1/单实体DM-J6216P-2EC模型_20260911(镜像) (1):2",
+        "cylinder_radius_mm": 33.5,
+        "axis_cad": [
+          -1.3390434213115118e-15,
+          -1.0,
+          -1.033656549390443e-15
+        ],
+        "origin_definition": "肩侧摆轴与 J1 前固定板外侧输出面的交点。右侧按左侧严格镜像，保持轴线及零位装配。"
+      }
+    },
+    "left_shoulder_yaw_link": {
+      "parent": "left_shoulder_roll_link",
+      "joint": "left_shoulder_yaw_joint",
+      "origin_cad_mm": [
+        -108.53605500002966,
+        -3.699999999999188,
+        239.17170769738416
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "range": [
+        -2.618,
+        2.618
+      ],
+      "motor_class": "arm_motor",
+      "source_prefixes": [
+        "/baselink:1/S7右臂:1/J1:1/J2:1/J3:1/J3零件集合:1"
+      ],
+      "axis_source": {
+        "motor_path": "/baselink:1/S7右臂:1/J1:1/J2:1/J2零件集合:1/6216P双端固定模块(镜像) (1):2/单实体DM-J6216P-2EC模型_20260911(镜像) (1):1",
+        "cylinder_radius_mm": 33.5,
+        "axis_cad": [
+          -8.429368525408876e-08,
+          -1.1641287455900377e-15,
+          0.9999999999999966
+        ],
+        "origin_definition": "肩偏航轴与 J3 笼式上段靠电机一侧配合面的交点；右侧按左侧严格镜像，保持轴线及零位装配。"
+      }
+    },
+    "left_elbow_link": {
+      "parent": "left_shoulder_yaw_link",
+      "joint": "left_elbow_joint",
+      "origin_cad_mm": [
+        -153.03607566015154,
+        -6.699999999986655,
+        379.17171115935594
+      ],
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range": [
+        -2.618,
+        1.5708
+      ],
+      "motor_class": "arm_motor",
+      "source_prefixes": [
+        "/baselink:1/S7右臂:1/J1:1/J2:1/J3:1/J4:1/J4零件集合:1"
+      ],
+      "axis_source": {
+        "motor_path": "/baselink:1/S7右臂:1/J1:1/J2:1/J3:1/J3零件集合:1/6216P单边固定模块(镜像) (1):2/单实体DM-J6216P-2EC模型_20260911(镜像) (1):2",
+        "cylinder_radius_mm": 33.5,
+        "axis_cad": [
+          -0.9999999999999966,
+          2.1018876811582406e-15,
+          -8.429369718898626e-08
+        ],
+        "origin_definition": "肘轴与 J3 前固定板外侧输出面的交点；轴线及零位装配保持不变。右侧按左侧严格镜像。"
+      }
+    },
+    "left_wrist_roll_link": {
+      "parent": "left_elbow_link",
+      "joint": "left_wrist_roll_joint",
+      "origin_cad_mm": [
+        -113.53607504365503,
+        -127.40004258551993,
+        404.17170898021595
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        -2.67,
+        2.67
+      ],
+      "motor_class": "arm_motor",
+      "source_prefixes": [
+        "/baselink:1/S7右臂:1/J1:1/J2:1/J3:1/J4:1/J5:1/J5零件集合:1"
+      ],
+      "axis_source": {
+        "motor_path": "/baselink:1/S7右臂:1/J1:1/J2:1/J3:1/J4:1/J4零件集合:1/6216P双端固定模块(镜像) (1):3/单实体DM-J6216P-2EC模型_20260911(镜像) (1):1",
+        "cylinder_radius_mm": 33.5,
+        "axis_cad": [
+          7.492008891534806e-15,
+          -1.0,
+          -3.9027695906420385e-16
+        ],
+        "origin_definition": "腕滚转轴与 J5J6 连接件靠电机一侧配合面的交点。右侧按左侧严格镜像，保持轴线及零位装配。"
+      },
+      "rigid_assignment": {
+        "parts": [
+          "/baselink:1/S7右臂:1/J1:1/J2:1/J3:1/J4:1/J5:1/J5零件集合:1/激进连杆尝试(镜像) (1):1/激进版传动杆(镜像) (1):1",
+          "/baselink:1/S7右臂:1/J1:1/J2:1/J3:1/J4:1/J5:1/J5零件集合:1/激进连杆尝试(镜像) (1):1/轴承螺丝 (1)(镜像) (1):1",
+          "/baselink:1/S7右臂:1/J1:1/J2:1/J3:1/J4:1/J5:1/J5零件集合:1/激进连杆尝试(镜像) (1):1/轴承螺丝 (1)(镜像) (1):2"
+        ],
+        "reason": "与激进连杆相接的小片及两颗轴承螺丝归属 wrist_roll，随腕滚转刚体运动。"
+      },
+      "geometry_rotation": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          -1,
+          0
+        ],
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    "left_wrist_yaw_link": {
+      "parent": "left_wrist_roll_link",
+      "joint": "left_wrist_yaw_joint",
+      "origin_cad_mm": [
+        -113.5360782645695,
+        -238.90004248551833,
+        368.17170787903143
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "range": [
+        -0.7854,
+        0.7854
+      ],
+      "source_prefixes": [
+        "/baselink:1/S7右臂:1/J1:1/J2:1/J3:1/J4:1/J5:1/J6 :1/J6零件集合:1"
+      ],
+      "axis_source": {
+        "path": "/baselink:1/S7右臂:1/J1:1/J2:1/J3:1/J4:1/J5:1/J5零件集合:1/激进连杆尝试(镜像) (1):1/激进版传动杆(镜像) (1):1",
+        "cylinder_radius_mm": 11,
+        "origin_definition": "腕偏航串联等效轴与下侧 20X27X4 轴承外端面的交点，对应下方传动杆所在侧。右侧按左侧严格镜像，保持轴线及零位装配。"
+      },
+      "motor_class": "wrist_motor"
+    },
+    "left_wrist_pitch_link": {
+      "parent": "left_wrist_yaw_link",
+      "joint": "left_wrist_pitch_joint",
+      "origin_cad_mm": [
+        -90.5360750436547,
+        -238.90004248539742,
+        404.17171091889907
+      ],
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range": [
+        -1.3090,
+        1.3090
+      ],
+      "motor_class": "wrist_motor",
+      "source_prefixes": [
+        "/baselink:1/S7右臂:1/J1:1/J2:1/J3:1/J4:1/J5:1/J6 :1/J7 (1):1/J7零件集合:1"
+      ],
+      "axis_source": {
+        "motor_path": "/baselink:1/S7右臂:1/J1:1/J2:1/J3:1/J4:1/J5:1/J6 :1/J6零件集合:1/单实体4310(镜像) (1):1",
+        "cylinder_radius_mm": 25.75,
+        "axis_cad": [
+          -0.9999999999999966,
+          6.126192211267099e-16,
+          -8.429368186790855e-08
+        ]
+      }
+    }
+  },
+  "assumptions": [
+    "关节零位采用 STEP 当前装配姿态。",
+    "左右臂全部 14 个关节的正方向在整机 Z 轴旋转后的定义上再次取反，角度范围同步取反并交换上下限，保留原有物理可达范围；S7 机械硬限位和硬件方向尚未标定。",
+    "手掌为 STEP 单实体外形，不包含可驱动手指；已在相机架添加模拟相机，光心和内参为安装面估计，尚未实物标定。",
+    "碰撞共用原始刚体 mesh，MuJoCo 内部采用凸形接触近似；未生成凸分解资产。",
+    "不改动现有应用入口或真机配置。",
+    "左右臂按用户要求采用严格镜像，左臂材料质量、完整惯量和减面网格为基准；右侧源数据微小差异只记录，不注入最终模型。",
+    "按用户要求将双臂建为每侧七轴串联等效模型，不保留腕部闭链、被动关节或 mimic；电机输出曲柄和两根传动杆刚性并入 wrist_roll，连杆连接小片（激进版传动杆）及其两颗轴承螺丝并入 wrist_roll，远端电机总成并入 wrist_yaw，保留全部质量及完整惯量。",
+    "模型前向为 CAD +Y，经坐标变换后为模型 -X；模型 -Y 为左侧、+Y 为右侧。STEP 装配名称保留原文，模型左右臂归属按实际前向修正。",
+    "左右 wrist_roll 刚体绕自身 X 轴旋转 180°，使两根传动杆位于腕轴下方；wrist_yaw、wrist_pitch 的关节坐标及末端几何保持原装配，wrist_pitch 输出法兰保持朝内。质心及完整惯量随 wrist_roll 几何同步旋转。",
+    "模型及零位连杆坐标系整体绕 Z 轴旋转 180°，采用右手系：-X 向前、-Y 向左、+Z 向上；关节轴向同步旋转，关节正转遵循右手定则，roll 沿 +X、pitch 沿 +Y、yaw 沿 -Z，肩 pitch 保留 STEP 实际倾角并取 +Y 分量。左右镜像仅用于几何和惯量，不镜像连杆坐标系。",
+    "左右 elbow 关节原点位于肘电机输出侧的 J3 前固定板外表面，局部网格与质心同步平移，保持轴线、零位外形及下级关节绝对位置不变。",
+    "左右 shoulder_pitch 原点位于 J1J2 连接座靠电机一侧配合面，shoulder_roll 原点位于 J1 前固定板外侧输出面；局部网格与质心同步平移，下级关节绝对位置及实际轴线保持不变。",
+    "左右 shoulder_yaw 原点位于 J3 笼式上段靠电机一侧配合面，局部网格与质心同步平移，下级关节绝对位置及实际轴线保持不变。",
+    "左右 wrist_roll 原点位于 J5J6 连接件靠电机一侧配合面，wrist_yaw 串联等效关节原点位于下侧轴承外端面；局部网格与质心同步平移，下级关节绝对位置及实际轴线保持不变。"
+  ],
+  "symmetry": {
+    "canonical_side": "left",
+    "robot_reflection": [
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        -1,
+        0
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ],
+    "cad_plane_x_mm": 19.959779552186557,
+    "source_policy": "右臂采用左臂的严格镜像；保留右侧 STEP/材料来源，用于记录原始偏差。"
+  },
+  "cameras": {
+    "right_wrist_camera": {
+      "parent": "right_wrist_pitch_link",
+      "position_m": [
+        0.04609323113909741,
+        -0.03933275015473117,
+        0.04334037958021897
+      ],
+      "xyaxes": [
+        0.9848069428928827,
+        0.12279228476076161,
+        -0.12278982056020184,
+        -0.12372857626920335,
+        0.9923160985363464,
+        -0.0
+      ],
+      "fovy_deg": 100,
+      "resolution": [
+        640,
+        480
+      ]
+    },
+    "left_wrist_camera": {
+      "parent": "left_wrist_pitch_link",
+      "position_m": [
+        0.04609323113909741,
+        0.03933275015473117,
+        0.04334037958021897
+      ],
+      "xyaxes": [
+        0.9848069428928827,
+        -0.12279228476076161,
+        -0.12278982056020184,
+        0.12372857626920335,
+        0.9923160985363464,
+        -0.0
+      ],
+      "fovy_deg": 100,
+      "resolution": [
+        640,
+        480
+      ]
+    }
+  },
+  "camera_mount": {
+    "source": "/baselink:1/S7右臂:1/J1:1/J2:1/J3:1/J4:1/J5:1/J6 :1/J7 (1):1/J7零件集合:1/相机架(镜像) (1):1",
+    "left_mount_center_cad_mm": [
+      -50.83494803464126,
+      -282.03885279581624,
+      447.88045996079865
+    ],
+    "left_outward_normal_cad": [
+      -0.12279228476076161,
+      -0.9848069428928827,
+      -0.12278982056020184
+    ],
+    "optical_center_offset_mm": 3,
+    "position_definition": "左支架两个安装孔轴线的中点投影至前安装面，再沿外法线偏移；右侧严格镜像。",
+    "frame_convention": "MJCF 和 URDF camera_link 统一采用右手系：+X 沿光轴向前、+Y 向左、+Z 向上；cameras.xyaxes 定义安装坐标系的 X、Y 轴。MuJoCo 渲染相机相对 camera_link 固定转换为 X 向右、Y 向上、-Z 为光轴。",
+    "calibration_status": "STEP 无镜头实体，光心偏置及 100 度垂直视场、640x480 分辨率为仿真假设，尚未实物标定。"
+  }
+}
