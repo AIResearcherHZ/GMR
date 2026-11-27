@@ -10,6 +10,26 @@ from .fixed_base_targets import FixedBaseTargets
 from .params import IK_CONFIG_DICT, ROBOT_XML_DICT
 
 
+def solve_frame_tasks(configuration, tasks, solver, damping, limits, iterations):
+    dt = configuration.model.opt.timestep
+    if iterations > 1:
+        error = np.linalg.norm(
+            np.concatenate([task.compute_error(configuration) for task in tasks])
+        )
+    for step in range(iterations):
+        velocity = mink.solve_ik(
+            configuration, tasks, dt, solver, damping, limits=limits
+        )
+        configuration.integrate_inplace(velocity, dt)
+        if step + 1 < iterations:
+            next_error = np.linalg.norm(
+                np.concatenate([task.compute_error(configuration) for task in tasks])
+            )
+            if error - next_error <= 0.001:
+                break
+            error = next_error
+
+
 class GeneralMotionRetargeting:
     """General Motion Retargeting (GMR)."""
 
@@ -328,65 +348,19 @@ class GeneralMotionRetargeting:
         if self._is_mobile_base:
             self._set_mobile_base_openloop()
 
-        if self.use_ik_match_table1:
-            curr_error = self.error1()
-            dt = self.configuration.model.opt.timestep
-            vel1 = mink.solve_ik(
-                self.configuration,
-                self.tasks1,
-                dt,
-                self.solver,
-                self.damping,
-                limits=self.ik_limits,
-            )
-            self.configuration.integrate_inplace(vel1, dt)
-            next_error = self.error1()
-            num_iter = 0
-            while curr_error - next_error > 0.001 and num_iter < self.max_iter:
-                curr_error = next_error
-                dt = self.configuration.model.opt.timestep
-                vel1 = mink.solve_ik(
+        for enabled, tasks in (
+            (self.use_ik_match_table1, self.tasks1),
+            (self.use_ik_match_table2, self.tasks2),
+        ):
+            if enabled:
+                solve_frame_tasks(
                     self.configuration,
-                    self.tasks1,
-                    dt,
+                    tasks,
                     self.solver,
                     self.damping,
-                    limits=self.ik_limits,
+                    self.ik_limits,
+                    self.max_iter + 1,
                 )
-                self.configuration.integrate_inplace(vel1, dt)
-                next_error = self.error1()
-                num_iter += 1
-
-        if self.use_ik_match_table2:
-            curr_error = self.error2()
-            dt = self.configuration.model.opt.timestep
-            vel2 = mink.solve_ik(
-                self.configuration,
-                self.tasks2,
-                dt,
-                self.solver,
-                self.damping,
-                limits=self.ik_limits,
-            )
-            self.configuration.integrate_inplace(vel2, dt)
-            next_error = self.error2()
-            num_iter = 0
-            while curr_error - next_error > 0.001 and num_iter < self.max_iter:
-                curr_error = next_error
-
-                dt = self.configuration.model.opt.timestep
-                vel2 = mink.solve_ik(
-                    self.configuration,
-                    self.tasks2,
-                    dt,
-                    self.solver,
-                    self.damping,
-                    limits=self.ik_limits,
-                )
-                self.configuration.integrate_inplace(vel2, dt)
-
-                next_error = self.error2()
-                num_iter += 1
 
         qpos = self.configuration.data.qpos.copy()
         if self._is_mobile_base:
@@ -427,20 +401,6 @@ class GeneralMotionRetargeting:
         qpos = qpos.copy()
         qpos[self._wheel_qadrs] = self._wheel_angles
         return qpos
-
-    def error1(self):
-        return np.linalg.norm(
-            np.concatenate(
-                [task.compute_error(self.configuration) for task in self.tasks1]
-            )
-        )
-
-    def error2(self):
-        return np.linalg.norm(
-            np.concatenate(
-                [task.compute_error(self.configuration) for task in self.tasks2]
-            )
-        )
 
     def to_numpy(self, human_data):
         for body_name in human_data.keys():
