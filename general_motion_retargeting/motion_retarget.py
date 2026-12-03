@@ -10,24 +10,77 @@ from .fixed_base_targets import FixedBaseTargets
 from .params import IK_CONFIG_DICT, ROBOT_XML_DICT
 
 
-def solve_frame_tasks(configuration, tasks, solver, damping, limits, iterations):
-    dt = configuration.model.opt.timestep
-    if iterations > 1:
-        error = np.linalg.norm(
-            np.concatenate([task.compute_error(configuration) for task in tasks])
-        )
-    for step in range(iterations):
-        velocity = mink.solve_ik(
-            configuration, tasks, dt, solver, damping, limits=limits
-        )
-        configuration.integrate_inplace(velocity, dt)
-        if step + 1 < iterations:
-            next_error = np.linalg.norm(
+class FrameIK:
+    def __init__(self, configuration, limits, damping, solver="mju_QP"):
+        self.configuration = configuration
+        self.limits = limits
+        self.damping = damping
+        self.solver = solver
+        if solver == "mju_QP":
+            n = configuration.model.nv
+            dt = configuration.model.opt.timestep
+            rows = 0
+            for limit in limits:
+                bounds = limit.compute_qp_inequalities(configuration, dt)
+                if bounds.h is not None:
+                    rows += bounds.h.size
+            constraints = n + rows
+            self.delta = np.empty(n)
+            self.active = np.zeros(constraints, dtype=np.intc)
+            self.work = np.empty(n * n + constraints * (n + constraints + 13))
+
+    def solve(self, tasks, iterations):
+        configuration = self.configuration
+        dt = configuration.model.opt.timestep
+        if iterations > 1:
+            error = np.linalg.norm(
                 np.concatenate([task.compute_error(configuration) for task in tasks])
             )
-            if error - next_error <= 0.001:
-                break
-            error = next_error
+        for step in range(iterations):
+            if self.solver == "mju_QP":
+                configuration.check_limits(safety_break=False)
+                problem = mink.build_ik(
+                    configuration, tasks, dt, self.damping, limits=self.limits
+                )
+                status = mj.mju_QP(
+                    self.delta,
+                    None,
+                    self.active,
+                    self.work,
+                    problem.P,
+                    problem.q,
+                    None,
+                    None,
+                    problem.G,
+                    None,
+                    problem.h,
+                    None,
+                    None,
+                )
+                if status < 0:
+                    self.active.fill(0)
+                    raise mink.NoSolutionFound(f"mju_QP ({status})")
+                self.delta /= dt
+                velocity = self.delta
+            else:
+                velocity = mink.solve_ik(
+                    configuration,
+                    tasks,
+                    dt,
+                    self.solver,
+                    self.damping,
+                    limits=self.limits,
+                )
+            configuration.integrate_inplace(velocity, dt)
+            if step + 1 < iterations:
+                next_error = np.linalg.norm(
+                    np.concatenate(
+                        [task.compute_error(configuration) for task in tasks]
+                    )
+                )
+                if error - next_error <= 0.001:
+                    break
+                error = next_error
 
 
 class GeneralMotionRetargeting:
@@ -38,7 +91,7 @@ class GeneralMotionRetargeting:
         src_human: str,
         tgt_robot: str,
         actual_human_height: float = None,
-        solver: str = "daqp",
+        solver: str = "mju_QP",
         damping: float = 5e-1,
         verbose: bool = True,
         use_velocity_limit: bool = False,
@@ -250,6 +303,7 @@ class GeneralMotionRetargeting:
 
     def setup_retarget_configuration(self):
         self.configuration = mink.Configuration(self.model)
+        self.ik = FrameIK(self.configuration, self.ik_limits, self.damping, self.solver)
 
         self.tasks1 = []
         self.tasks2 = []
@@ -353,14 +407,7 @@ class GeneralMotionRetargeting:
             (self.use_ik_match_table2, self.tasks2),
         ):
             if enabled:
-                solve_frame_tasks(
-                    self.configuration,
-                    tasks,
-                    self.solver,
-                    self.damping,
-                    self.ik_limits,
-                    self.max_iter + 1,
-                )
+                self.ik.solve(tasks, self.max_iter + 1)
 
         qpos = self.configuration.data.qpos.copy()
         if self._is_mobile_base:

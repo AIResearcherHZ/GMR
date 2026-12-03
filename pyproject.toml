@@ -11,15 +11,14 @@ license = { text = "MIT" }
 authors = [
     { name = "Yanjie Ze", email = "lastyanjieze@gmail.com" },
 ]
-requires-python = ">=3.10,<3.14"
+requires-python = ">=3.11,<3.14"
 dependencies = [
     "loop_rate_limiters",
-    "mink",
-    "mujoco",
+    "mink>=1.4.0",
+    "mujoco>=4.1.0",
     "numpy",
     "scipy",
     "torch",
-    "qpsolvers[proxqp]",
     "rich",
     "tqdm",
     "opencv-python",
@@ -40,6 +39,9 @@ dev = [
     "pytest>=9.0.3",
     "ruff>=0.16.1",
 ]
+
+[tool.uv]
+exclude-dependencies = ["daqp"]
 
 [tool.ruff]
 extend-exclude = [

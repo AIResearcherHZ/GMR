@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import pickle
 import select
 import signal
@@ -14,8 +13,10 @@ import mink
 import mujoco as mj
 import mujoco.viewer
 import numpy as np
+
 from general_motion_retargeting.fixed_base_targets import FixedBaseTargets
 from general_motion_retargeting.graphics import configure_graphics
+from general_motion_retargeting.motion_retarget import FrameIK
 
 HERE = Path(__file__).resolve().parent
 IDENTITY = np.array([1.0, 0.0, 0.0, 0.0])
@@ -211,7 +212,7 @@ class Retargeter:
                 entries.append((human, task, np.asarray(pos), np.asarray(rot)))
             tasks.append(mink.DampingTask(self.model, cost=5.0))
             self.passes.append((tasks, entries))
-        self.limits = [mink.ConfigurationLimit(self.model)]
+        self.ik = FrameIK(self.configuration, [mink.ConfigurationLimit(self.model)], 0.5)
         self.scaled_human_data = {}
 
     def retarget(self, frame):
@@ -233,20 +234,9 @@ class Retargeter:
                 if task is not None:
                     pos, rot = scaled[human]
                     task.set_target(mink.SE3.from_rotation_and_translation(mink.SO3(rot), pos))
-            error = self._error(tasks)
-            for _ in range(11):
-                dt = self.model.opt.timestep
-                velocity = mink.solve_ik(self.configuration, tasks, dt, "daqp", 0.5, self.limits)
-                self.configuration.integrate_inplace(velocity, dt)
-                next_error = self._error(tasks)
-                if error - next_error <= 0.001:
-                    break
-                error = next_error
+            self.ik.solve(tasks, 11)
         self.scaled_human_data = scaled
         return self.configuration.data.qpos.copy()
-
-    def _error(self, tasks):
-        return np.linalg.norm(np.concatenate([task.compute_error(self.configuration) for task in tasks]))
 
 class QposStream:
     def __init__(self, path, dim):

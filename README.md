@@ -199,19 +199,19 @@ uv sync
 That's it. You can now run every command in this README directly through `uv run`, no environment activation needed.
 
 <details>
-<summary>Alternative: conda + pip</summary>
+<summary>Alternative: conda + uv</summary>
 
 First create your conda environment:
 
 ```bash
-conda create -n gmr python=3.10 -y
+conda create -n gmr python=3.11 -y
 conda activate gmr
 ```
 
 Then, install GMR:
 
 ```bash
-pip install -e .
+UV_PROJECT_ENVIRONMENT="$CONDA_PREFIX" uv sync --locked --inexact
 ```
 
 With this setup, run the `uv run <script>` commands in this README as `python <script>` inside the activated environment.
@@ -457,11 +457,11 @@ git clone https://github.com/jiminghe/xsens_mvn_robot_python.git
 cd xsens_mvn_robot_python
 
 # Install the matching wheel for your Python version
-# Example for Python 3.10:
-pip install xsens_mvn_robot_python-*-cp310-*.whl
+# Example for Python 3.11:
+pip install xsens_mvn_robot_python-*-cp311-*.whl
 ```
 
-> Select the `.whl` file whose filename contains your Python version tag (e.g. `cp310` for Python 3.10, `cp38` for Python 3.8). This library handles UDP socket binding and datagram unpacking automatically.
+> Select the `.whl` file whose filename contains your Python version tag (e.g. `cp311` for Python 3.11). This library handles UDP socket binding and datagram unpacking automatically.
 
 #### 2. Configure the Xsens MVN Network Streamer
 

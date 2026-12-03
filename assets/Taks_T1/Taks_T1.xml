@@ -1,6 +1,6 @@
 <mujoco model="Taks_T1_sim2sim">
   <compiler angle="radian" meshdir="meshes" eulerseq="xyz"/>
-  <option timestep='0.001' iterations='50' solver='PGS' gravity='0 0 -9.81'>
+  <option timestep='0.001' iterations='50' solver="Newton" gravity='0 0 -9.81'>
   </option>
   <size njmax="500" nconmax="100" />
 

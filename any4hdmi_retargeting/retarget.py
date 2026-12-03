@@ -25,9 +25,8 @@ def frame_task(name, position, orientation):
 
 class Converter:
     def __init__(self, robot, iterations):
-        from general_motion_retargeting.motion_retarget import solve_frame_tasks
+        from general_motion_retargeting.motion_retarget import FrameIK
 
-        self.solve = solve_frame_tasks
         self.iterations = iterations
         self.source = mujoco.MjModel.from_xml_path(str(HERE / "g1_fk.xml"))
         self.data = mujoco.MjData(self.source)
@@ -35,7 +34,7 @@ class Converter:
         xml = HERE.parent / "assets" / robot / f"{robot}.xml"
         self.target = mujoco.MjModel.from_xml_path(str(xml))
         self.config = mink.Configuration(self.target)
-        self.limits = [mink.ConfigurationLimit(self.target)]
+        self.ik = FrameIK(self.config, [mink.ConfigurationLimit(self.target)], 0.01)
         self.names = [self.target.joint(i).name for i in range(self.target.njnt)]
         self.source_names = [
             "root_tx",
@@ -123,7 +122,7 @@ class Converter:
             wrist.set_target(
                 mink.SE3.from_rotation_and_translation(wrist_rot, wrist_pos)
             )
-        self.solve(self.config, self.tasks, "daqp", 0.01, self.limits, iterations)
+        self.ik.solve(self.tasks, iterations)
         return self.config.data.qpos
 
     def convert(self, job):
@@ -140,6 +139,7 @@ class Converter:
             source = source[:, [names.index(name) for name in self.source_names]]
         result = np.empty((len(source), self.target.nq), dtype=np.float32)
         self.config.update(self.target.qpos0)
+        self.ik.active.fill(0)
         for i, row in enumerate(source):
             result[i] = self.frame(
                 row, max(11, self.iterations) if i == 0 else self.iterations

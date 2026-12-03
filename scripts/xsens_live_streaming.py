@@ -100,7 +100,6 @@ if __name__ == "__main__":
         src_human="xsens_mvn",
         tgt_robot=args.robot,
         actual_human_height=args.human_height,
-        solver="daqp",
         damping=1.0,
         use_velocity_limit=True,
     )
