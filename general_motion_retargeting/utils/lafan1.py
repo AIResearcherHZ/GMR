@@ -15,6 +15,7 @@ def load_bvh_file(bvh_file, format="lafan1"):
     }
     """
     data = read_bvh(bvh_file)
+    data.bones = [b.split(":", 1)[-1] for b in data.bones]
     global_data = utils.quat_fk(data.quats, data.pos, data.parents)
 
     rotation_matrix = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]])
@@ -32,7 +33,7 @@ def load_bvh_file(bvh_file, format="lafan1"):
             # Add modified foot pose
             result["LeftFootMod"] = [result["LeftFoot"][0], result["LeftToe"][1]]
             result["RightFootMod"] = [result["RightFoot"][0], result["RightToe"][1]]
-        elif format == "nokov":
+        elif format in ("nokov", "mixamo"):
             result["LeftFootMod"] = [result["LeftFoot"][0], result["LeftToeBase"][1]]
             result["RightFootMod"] = [result["RightFoot"][0], result["RightToeBase"][1]]
         else:

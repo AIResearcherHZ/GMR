@@ -1,5 +1,5 @@
 <mujoco model="tienkung2_EVT_V4_urdf">
-  <option gravity='0 0 -9.81' solver='PGS'/>
+  <option gravity='0 0 -9.81' solver="Newton"/>
   <option integrator="implicitfast" />
   <size njmax="500" nconmax="100" />
   <compiler angle="radian" meshdir="../meshes/" eulerseq="zyx"/>

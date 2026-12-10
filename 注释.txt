@@ -1,0 +1,20 @@
+Any4HDMI → MetalBrew 快速使用
+在 GMR 项目根目录、已安装项目依赖的 Python 环境中运行。
+
+单条转换 · LAFAN 跑步，受试者 4
+python -m any4hdmi_retargeting.retarget Semi_MetalBrew_LV1 ~/Desktop/any4hdmi/any4hdmi-g1-lafan/motions/run2_subject4.npz
+
+可视化 · 导出同名 MP4，双击播放
+python -m any4hdmi_retargeting.visualize any4hdmi_retargeting/output/Semi_MetalBrew_LV1/any4hdmi-g1-lafan/run2_subject4.npz
+
+批量转换 · LAFAN 的全部跑步动作
+python -m any4hdmi_retargeting.retarget Semi_MetalBrew_LV1 ~/Desktop/any4hdmi/any4hdmi-g1-lafan --pattern 'run*.npz' --workers 2
+
+删除 --pattern 'run*.npz' 可转换整个 LAFAN 子集；省略数据路径可转换桌面 any4hdmi 下的全部子集。
+将模型名换成 MetalBrew_LV1_Dual_Arm 可转换为双臂动作。输出保存在 any4hdmi_retargeting/output/<模型>/<子集>/。
+重定向使用 G1 FK 和 GMR 限位 IK，保留原始帧率。重复转换覆盖同名 NPZ。
+
+其他常用入口
+Mixamo BVH 转 G1：python scripts/bvh_to_robot.py --bvh_file 1.bvh --format mixamo --robot unitree_g1 --motion_fps 30 --save_path data/mixamo_g1.pkl
+回放 GMR PKL：python scripts/vis_robot_motion.py --robot unitree_g1 --robot_motion_path data/mixamo_g1.pkl
+SMPL-X、FBX、Rebocap 实时输入分别见 scripts/smplx_to_robot.py、scripts/fbx_offline_to_robot.py、rebocap/rebocap_live_to_robot.py。各入口可用 --help 查看参数。

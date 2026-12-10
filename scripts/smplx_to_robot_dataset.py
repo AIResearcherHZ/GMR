@@ -4,6 +4,7 @@ import multiprocessing as mp
 import os
 import pathlib
 import pickle
+import platform
 import time
 import tracemalloc
 
@@ -11,23 +12,52 @@ import numpy as np
 import psutil
 import torch
 from natsort import natsorted
-from rich import print
+from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
+from tqdm import tqdm
 
+from general_motion_retargeting import IK_CONFIG_DICT
 from general_motion_retargeting import GeneralMotionRetargeting as GMR
 from general_motion_retargeting.kinematics_model import KinematicsModel
+from general_motion_retargeting.motion_data import has_free_root, split_qpos
 from general_motion_retargeting.utils.smpl import (
     get_smplx_data_offline_fast,
     load_smplx_file,
 )
 
+console = Console()
 
-def check_memory(threshold_gb=30):  # adjust based on your available memory
+
+def print_hardware_info(n_workers=None):
+    table = Table(title="硬件信息")
+    table.add_column("项目", style="cyan")
+    table.add_column("信息", style="green")
+
+    table.add_row("系统", platform.system())
+    table.add_row("处理器", platform.processor() or platform.machine())
+    table.add_row("CPU核心数", str(mp.cpu_count()))
+    if n_workers:
+        table.add_row("使用Worker数", str(n_workers))
+
+    if torch.cuda.is_available():
+        table.add_row("CUDA可用", "是")
+        table.add_row("GPU数量", str(torch.cuda.device_count()))
+        for i in range(torch.cuda.device_count()):
+            table.add_row(f"GPU {i}", torch.cuda.get_device_name(i))
+    else:
+        table.add_row("CUDA可用", "否")
+
+    console.print(table)
+
+
+def check_memory(threshold_gb=8):
     mem = psutil.virtual_memory()
     used_memory_gb = (mem.total - mem.available) / (1024**3)
     available_memory_gb = mem.available / (1024**3)
     if available_memory_gb < threshold_gb:
         print(
-            f"[WARNING] Memory usage:{used_memory_gb:.2f} GB, available:{available_memory_gb:.2f} GB, exceeding the threshold of {threshold_gb} GB."
+            f"[WARNING] 内存已用:{used_memory_gb:.2f}GB, 可用:{available_memory_gb:.2f}GB, 低于阈值{threshold_gb}GB"
         )
         return True
     return False
@@ -48,35 +78,31 @@ def process_file(
     def log_memory(message):
         if verbose:
             process = psutil.Process(os.getpid())
-            memory_usage = process.memory_info().rss / (1024**3)  # Convert to GB
+            memory_usage = process.memory_info().rss / (1024**3)
             print(f"[MEMORY] {message}: {memory_usage:.2f} GB")
 
-    # Start memory tracking if verbose
     if verbose:
         tracemalloc.start()
 
-    # Initial checks (with optional logging)
     log_memory("Initial memory usage")
 
     num_pause = 0
     while check_memory():
-        print(
-            f"[PAUSE] Paused processing {smplx_file_path} to prevent memory overflow. num_pause: {num_pause}"
-        )
-        time.sleep(60 * 2)
+        print(f"[PAUSE] 暂停处理 {smplx_file_path} 防止内存溢出，已暂停{num_pause}次")
+        time.sleep(10)
         num_pause += 1
-        if num_pause > 10:
-            print("[ERROR] Memory usage is still high after 10 pauses. Exiting.")
+        if num_pause > 5:
+            print("[ERROR] 内存持续不足，跳过此文件")
             return
 
     try:
         smplx_data, body_model, smplx_output, actual_human_height = load_smplx_file(
             smplx_file_path, SMPLX_FOLDER
         )
-        mocap_frame_rate = smplx_data["mocap_frame_rate"]
+
         log_memory("After loading SMPL-X data")
     except Exception as e:
-        print(f"Error loading {smplx_file_path}: {e}")
+        print(f"[ERROR] 加载失败 {smplx_file_path}: {e}")
         return
 
     tgt_fps = 30
@@ -85,35 +111,29 @@ def process_file(
             smplx_data, body_model, smplx_output, tgt_fps=tgt_fps
         )
     except Exception as e:
-        print(f"Error processing {smplx_file_path}: {e}")
+        print(f"[ERROR] 处理失败 {smplx_file_path}: {e}")
         return
 
-    # retarget
     retargeter = GMR(
         src_human="smplx",
         tgt_robot=tgt_robot,
         actual_human_height=actual_human_height,
+        verbose=False,
     )
     qpos_list = []
     for smplx_frame_data in smplx_frame_data_list:
         qpos = retargeter.retarget(smplx_frame_data)
-        qpos_list.append(qpos.copy())
+        qpos_list.append(qpos)
 
     qpos_list = np.array(qpos_list)
 
     log_memory("After retargeting")
 
-    device = "cuda:0"
+    device = "mps" if torch.backends.mps.is_available() else "cpu"
     kinematics_model = KinematicsModel(retargeter.xml_file, device=device)
 
-    try:
-        root_pos = qpos_list[:, :3]
-    except Exception as e:
-        print(f"Error processing {smplx_file_path}: {e}")
-        return
-    root_rot = qpos_list[:, 3:7]
-    root_rot[:, [0, 1, 2, 3]] = root_rot[:, [1, 2, 3, 0]]
-    dof_pos = qpos_list[:, 7:]
+    root_pos, root_rot, dof_pos = split_qpos(qpos_list, retargeter.model)
+    root_rot = root_rot[:, [1, 2, 3, 0]]
     num_frames = root_pos.shape[0]
 
     fk_root_pos = torch.zeros((num_frames, 3), device=device)
@@ -130,23 +150,18 @@ def process_file(
 
     body_names = kinematics_model.body_names
 
-    HEIGHT_ADJUST = True
-    if HEIGHT_ADJUST:
-        # height adjust to ensure the lowerset part is on the ground
+    if has_free_root(retargeter.model):
         body_pos, _ = kinematics_model.forward_kinematics(
             torch.from_numpy(root_pos).to(device=device, dtype=torch.float),
             torch.from_numpy(root_rot).to(device=device, dtype=torch.float),
             torch.from_numpy(dof_pos).to(device=device, dtype=torch.float),
-        )  # TxNx3
+        )
         ground_offset = 0.0
         lowerst_height = torch.min(body_pos[..., 2]).item()
-        root_pos[:, 2] = (
-            root_pos[:, 2] - lowerst_height + ground_offset
-        )  # make sure motion on the ground
+        root_pos[:, 2] = root_pos[:, 2] - lowerst_height + ground_offset
 
     ROOT_ORIGIN_OFFSET = True
     if ROOT_ORIGIN_OFFSET:
-        # offset using the first frame
         root_pos[:, :2] -= root_pos[0, :2]
 
     motion_data = {
@@ -162,31 +177,31 @@ def process_file(
     with open(tgt_file_path, "wb") as f:
         pickle.dump(motion_data, f)
 
-    # Progress print based on tgt_folder
-    done = 0
-    for root, _, files in os.walk(tgt_folder):
-        done += len([f for f in files if f.endswith(".pkl")])
-    print(f"Processed {done}/{total_files}: {tgt_file_path}")
+    print(f"[OK] {tgt_file_path}")
 
     if verbose:
-        # Get memory snapshot
         snapshot = tracemalloc.take_snapshot()
         top_stats = snapshot.statistics("lineno")
-
         print("\nTop 10 memory-consuming lines:")
         for stat in top_stats[:10]:
             print(stat)
-
         tracemalloc.stop()
 
-    # clean cache
     torch.cuda.empty_cache()
     gc.collect()
 
 
 def main():
+    console.print(
+        Panel.fit(
+            "[bold cyan]SMPL-X转机器人数据集工具[/bold cyan]", border_style="cyan"
+        )
+    )
+
     parser = argparse.ArgumentParser()
-    parser.add_argument("--robot", default="unitree_g1")
+    parser.add_argument(
+        "--robot", choices=sorted(IK_CONFIG_DICT["smplx"]), default="unitree_g1"
+    )
     parser.add_argument(
         "--src_folder",
         type=str,
@@ -199,12 +214,18 @@ def main():
     )
 
     parser.add_argument("--override", default=False, action="store_true")
-    parser.add_argument("--num_cpus", default=4, type=int)
+    parser.add_argument(
+        "--num_cpus",
+        default=None,
+        type=int,
+        help="Number of parallel workers (default: auto-detect CPU cores-1)",
+    )
     args = parser.parse_args()
 
-    # print the total number of cpus and gpus
-    print(f"Total CPUs: {mp.cpu_count()}")
-    print(f"Using {args.num_cpus} CPUs.")
+    total_cpus = mp.cpu_count()
+
+    n_workers = args.num_cpus or max(1, min(total_cpus // 4, 8))
+    print_hardware_info(n_workers)
 
     src_folder = args.src_folder
     tgt_folder = args.tgt_folder
@@ -246,9 +267,8 @@ def main():
                             tgt_folder,
                         )
                     )
-    print("full args_list:", len(args_list))
+    console.print(f"[cyan]完整任务列表: {len(args_list)}[/cyan]")
 
-    # remove hard and infeasible motions
     exclude_file_content = ["BMLrub", "EKUT", "crawl", "_lie", "upstairs", "downstairs"]
 
     new_args_list = []
@@ -261,16 +281,18 @@ def main():
         new_args_list.append(arguments)
     args_list = new_args_list
 
-    print("new args_list:", len(args_list))
+    console.print(f"[cyan]过滤后任务列表: {len(args_list)}[/cyan]")
 
     total_files = len(args_list)
-    print(f"Total number of files to process: {total_files}")
-    with mp.Pool(args.num_cpus) as pool:
-        pool.starmap(
-            process_file, [args + (total_files, verbose) for args in args_list]
-        )
+    console.print(f"[bold cyan]待处理文件总数: {total_files}[/bold cyan]")
 
-    print("Done. Saved to ", tgt_folder)
+    task_args = [a + (total_files, verbose) for a in args_list]
+    with mp.Pool(n_workers, maxtasksperchild=4) as pool:
+        results = pool.starmap_async(process_file, task_args)
+        for _ in tqdm(results.get(), total=total_files, desc="处理中"):
+            pass
+
+    console.print(f"[bold green]完成! 已保存到 {tgt_folder}[/bold green]")
 
 
 if __name__ == "__main__":

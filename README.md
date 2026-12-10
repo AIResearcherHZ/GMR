@@ -199,19 +199,19 @@ uv sync
 That's it. You can now run every command in this README directly through `uv run`, no environment activation needed.
 
 <details>
-<summary>Alternative: conda + pip</summary>
+<summary>Alternative: conda + uv</summary>
 
 First create your conda environment:
 
 ```bash
-conda create -n gmr python=3.10 -y
+conda create -n gmr python=3.12 -y
 conda activate gmr
 ```
 
 Then, install GMR:
 
 ```bash
-pip install -e .
+UV_PROJECT_ENVIRONMENT="$CONDA_PREFIX" uv sync --locked --inexact
 ```
 
 With this setup, run the `uv run <script>` commands in this README as `python <script>` inside the activated environment.
@@ -456,12 +456,10 @@ The `xsens_mvn_robot_python` library parses the Xsens MVN network datagram (Posi
 git clone https://github.com/jiminghe/xsens_mvn_robot_python.git
 cd xsens_mvn_robot_python
 
-# Install the matching wheel for your Python version
-# Example for Python 3.10:
-pip install xsens_mvn_robot_python-*-cp310-*.whl
+python -m pip install xsens_mvn_robot-0.1.7-cp312-none-linux_x86_64.whl
 ```
 
-> Select the `.whl` file whose filename contains your Python version tag (e.g. `cp310` for Python 3.10, `cp38` for Python 3.8). This library handles UDP socket binding and datagram unpacking automatically.
+> Select the `cp312` wheel for your platform. The parser repository provides wheels for Linux x86_64, Linux ARM64 and Windows x86_64.
 
 #### 2. Configure the Xsens MVN Network Streamer
 
@@ -537,6 +535,17 @@ uv run scripts/optitrack_to_robot.py --server_ip <server_ip> --client_ip <client
 ```
 
 You should see the visualization of the retargeted robot motion in a mujoco window.
+
+### MetalBrew LV1 offline retargeting
+
+Use `Semi_MetalBrew_LV1` (waist, arms and head; 19 joints) or `MetalBrew_LV1_Dual_Arm` (two fixed-base arms; 14 joints) with the SMPL-X, Mixamo BVH or LAFAN1 BVH entry points. These are not joint-order aliases for Semi Taks. Example:
+
+```bash
+uv run scripts/bvh_to_robot.py --format lafan1 --robot MetalBrew_LV1_Dual_Arm --bvh_file data/LAFAN1/run.bvh --headless --save_path /tmp/dual-run.pkl
+uv run any4hdmi_retargeting/retarget.py Semi_MetalBrew_LV1 ~/Desktop/any4hdmi/G1 --workers 2
+```
+
+Any4HDMI writes `qpos`, `fps`, `joint_names` and the target MJCF `model_sha256` under `~/Desktop/any4hdmi/GMR/<robot>/` (override with `--output`). G1 body tracks use named body joints; extra object and finger channels are not robot DOFs. OakInk2 uses both wrist transforms relative to their first poses, not a guessed G1 skeleton; object poses, contact and finger motion are not reproduced. Use `any4hdmi_retargeting/visualize.py MOTION.npz` for simulation playback; old outputs without the matching model fingerprint must be regenerated.
 
 ### Visualize saved robot motion
 
@@ -622,3 +631,23 @@ The original robot models can be found at the following locations:
 * [PAL Robotics' Talos](https://github.com/google-deepmind/mujoco_menagerie): [Link to file](https://github.com/google-deepmind/mujoco_menagerie/tree/main/pal_talos)
 * [Toddlerbot](https://github.com/hshi74/toddlerbot): [Link to file](https://github.com/hshi74/toddlerbot/tree/main/toddlerbot/descriptions/toddlerbot_active)
 * [Unitree G1](https://github.com/unitreerobotics/unitree_ros): [Link to file](https://github.com/unitreerobotics/unitree_ros/tree/master/robots/g1_description)
+
+## Any4HDMI 当前模型实测（2026-12-10）
+
+| 指标 | Semi | Dual Arm |
+|---|---:|---:|
+| 肩部相对腕位置误差（mm） | 57.89 | 755.64 |
+| 腕相对首帧位移误差（% 臂长） | 18.57 | 186.13 |
+| 骨段方向误差（°） | 13.39 | 118.22 |
+| 肘弯曲角误差（°） | 9.76 | 9.06 |
+| 穿地超过 10 mm 的帧（%） | 60.40 | 6.54 |
+| 最深穿地（mm） | 278.51 | 401.57 |
+| 单关节单步超过 30°（% 关节间隔） | 0.0051 | 0.0082 |
+| 任一关节单步超过 0.5 rad（% 帧） | 0.1466 | 0.1692 |
+| 热转换速度（帧/秒） | 8,471 | 9,527 |
+| 全量突变帧数 | 1,633 | 1,759 |
+| 全量关节 jerk RMS（rad/s³） | 2,033.21 | 2,801.51 |
+
+跟踪与穿地取完整 LAFAN 的 40 段、264,705 帧。三种方法按动作路径、主 MJCF 摘要、关节名与源帧率配对。腕位移先按各自臂长归一化，再减去首帧。方向与腕误差直接比较源、目标躯干坐标系分量，对坐标轴约定敏感。穿地按目标场景安装高度计算。
+
+速度取同机单进程、数值库单线程，使用 AMASS 的 316 帧 A5 pick-up-box 动作。各入口预热后重复五轮，取含 NPZ 读写的吞吐量中位数。 全量统计覆盖每款机器人 17,908 段、11,638,159 帧。

@@ -11,7 +11,7 @@ from general_motion_retargeting import GeneralMotionRetargeting
 def test_solve_ik_receives_limits_keyword(monkeypatch: pytest.MonkeyPatch) -> None:
     """Pass IK limits by keyword without setting safety_break."""
     retargeter = GeneralMotionRetargeting(
-        "smplx", "unitree_g1", verbose=False, use_velocity_limit=True
+        "smplx", "unitree_g1", solver="proxqp", verbose=False, use_velocity_limit=True
     )
     calls = []
 
