@@ -11,24 +11,26 @@ license = { text = "MIT" }
 authors = [
     { name = "Yanjie Ze", email = "lastyanjieze@gmail.com" },
 ]
-requires-python = ">=3.10,<3.14"
+requires-python = ">=3.12,<3.13"
 dependencies = [
     "loop_rate_limiters",
-    "mink",
-    "mujoco",
+    "mink>=1.4.0",
+    "mujoco>=4.1.0",
     "numpy",
     "scipy",
     "torch",
-    "qpsolvers[proxqp]",
     "rich",
     "tqdm",
     "opencv-python",
     "natsort",
     "psutil",
-    "smplx @ git+https://github.com/vchoutas/smplx",
+    "smplx @ git+https://gitee.com/mirrors_vchoutas/smplx",
     "protobuf",
     "redis[hiredis]",
     "imageio[ffmpeg]",
+    "joblib",
+    "anyio>=4.16.0",
+    "msgspec>=0.23.0",
 ]
 
 [project.urls]
@@ -39,6 +41,24 @@ dev = [
     "pytest>=9.0.3",
     "ruff>=0.16.1",
 ]
+
+[tool.uv]
+exclude-dependencies = ["daqp"]
+index-strategy = "unsafe-best-match"
+python-install-mirror = "https://registry.npmmirror.com/-/binary/python-build-standalone"
+
+[[tool.uv.index]]
+name = "aliyun"
+url = "https://mirrors.aliyun.com/pypi/simple"
+
+[[tool.uv.index]]
+name = "tuna"
+url = "https://mirrors.tuna.tsinghua.edu.cn/pypi/web/simple"
+
+[[tool.uv.index]]
+name = "nju"
+url = "https://mirrors.nju.edu.cn/pypi/web/simple"
+default = true
 
 [tool.ruff]
 extend-exclude = [

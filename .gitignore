@@ -5,6 +5,7 @@ __pycache__/
 *.pyc
 *.pyo
 *.pyd
+!/libs/drivers/rebocap/rebocap_ws_sdk/rebocap_ws_sdk_ext.pyd
 .Python
 env/
 pip-log.txt
@@ -58,6 +59,7 @@ assets/body_models/
 *.zip
 *.tar
 *.tar.gz
+*.tar.xz
 *.rar
 *.7z
 
@@ -68,6 +70,8 @@ body_models/
 *.pth
 *.pt
 *.ckpt
+*.bvh
+*.npz
 
 # Logs
 MUJOCO_LOG.TXT
@@ -106,6 +110,7 @@ TEST_MOTIONS_MY.md
 
 tmp/
 
+.codegraph
 motion_data/
 
 GVHMR/
